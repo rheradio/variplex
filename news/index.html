@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">variplex</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -48,7 +48,14 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.0" id="variplex-010">variplex 0.1.0<a class="anchor" aria-label="anchor" href="#variplex-010"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.1" id="variplex-011">variplex 0.1.1<a class="anchor" aria-label="anchor" href="#variplex-011"></a></h2>
+<ul><li>Fixes for the additional checks of CRAN, in the bundled Glucose SAT solver; results do not change:
+<ul><li>The package now compiles on Linux with musl (such as Alpine): Glucose no longer includes <code>&lt;fpu_control.h&gt;</code>, which only glibc has and which nothing in the package used.</li>
+<li>A clause of Glucose (and of the MiniSat headers) reaches the literals stored after it through a pointer, instead of indexing past the end of a one-element array, which the bounds sanitizer of GCC (<code>-fsanitize=bounds-strict</code>) reported as out of bounds.</li>
+</ul></li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0" id="variplex-010">variplex 0.1.0<a class="anchor" aria-label="anchor" href="#variplex-010"></a></h2><p class="text-muted">CRAN release: 2026-12-04</p>
 <ul><li>First release:
 <ul><li>
 <code><a href="../reference/vp_generate.html">vp_generate()</a></code> computes the requires, excludes and at-least-one graphs of a feature model (UVL) or of the Boolean formula (DIMACS) of a model written in any notation. <code><a href="../reference/vp_classify.html">vp_classify()</a></code> only classifies the features, and <code><a href="../reference/vp_history.html">vp_history()</a></code> runs every version of a model.</li>
@@ -57,7 +64,8 @@
 <code><a href="../reference/vp_plot.html">vp_plot()</a></code> draws with the R package DiagrammeR, so Graphviz does not need to be installed; <code>engine = "graphviz"</code> uses an installed Graphviz instead.</li>
 </ul></li>
 </ul></div>
-  </main></div>
+  </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
+    </nav></aside></div>
 
 
     <footer><div class="pkgdown-footer-left">
