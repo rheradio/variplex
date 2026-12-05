@@ -1,3 +1,12 @@
+# variplex 0.1.1
+
+* Fixes for the additional checks of CRAN, in the bundled Glucose SAT solver; results do not change:
+  * The package now compiles on Linux with musl (such as Alpine): Glucose no longer includes `<fpu_control.h>`,
+    which only glibc has and which nothing in the package used.
+  * A clause of Glucose (and of the MiniSat headers) reaches the literals stored after it through a pointer,
+    instead of indexing past the end of a one-element array, which the bounds sanitizer of GCC
+    (`-fsanitize=bounds-strict`) reported as out of bounds.
+
 # variplex 0.1.0
 
 * First release:

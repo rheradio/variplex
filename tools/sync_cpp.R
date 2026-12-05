@@ -323,6 +323,61 @@ for (st in c(
     )
   )
 }
+
+# The sanitizer of GCC that CRAN runs (-fsanitize=bounds-strict, in its gcc-UBSAN
+# checks) reports every index above 0 of data[1] as out of bounds, although
+# ClauseAllocator reserves the room for the literals that follow the clause.
+# The clause therefore reaches its literals through a pointer to that array,
+# which the sanitizer does not bound. The memory layout and what the code does
+# stay the same.
+patch_clause_data <- function(rel) {
+  f <- file.path(src, "s4", rel)
+  x <- read(f)
+  decl <- "union { Lit lit; float act; uint32_t abs; CRef rel; } data[1];"
+  # the class, and the member functions of Clause defined after it
+  m <- gregexpr(
+    "(?s)\nclass Clause \\{.*?\n\\};|\ninline [^\n]*\\bClause::.*?\n}\n",
+    x,
+    perl = TRUE
+  )
+  parts <- regmatches(x, m)[[1]]
+  if (!length(parts) || !grepl(decl, parts[1], fixed = TRUE)) {
+    stop(
+      "The patch of data[1] in ",
+      rel,
+      " no longer applies: Strong4VM changed there. Update tools/sync_cpp.R."
+    )
+  }
+  parts[1] <- sub(
+    decl,
+    paste0(
+      "union { Lit lit; float act; uint32_t abs; CRef rel; } data_[1];\n",
+      "    auto*       data()       { return data_; }\n",
+      "    const auto* data() const { return data_; }"
+    ),
+    parts[1],
+    fixed = TRUE
+  )
+  parts <- gsub("\\bdata\\[", "data()[", parts, perl = TRUE)
+  parts <- gsub("(Lit*)data;", "(Lit*)data_;", parts, fixed = TRUE)
+  if (any(grepl("\\bdata\\b(?!\\(\\)|_)", parts, perl = TRUE))) {
+    stop("A use of data in the clause of ", rel, " is left unpatched.")
+  }
+  regmatches(x, m) <- list(parts)
+  write(x, f)
+  patch(rel, "sizeof(Clause::data)", "sizeof(Clause::data_)")
+}
+patch_clause_data(paste0(gl, "core/SolverTypes.h"))
+patch_clause_data(paste0(ms, "core/SolverTypes.h"))
+
+# musl (Alpine Linux) has no <fpu_control.h>, which only glibc provides. Glucose
+# includes it on Linux for its command-line program, which is not copied;
+# nothing in the package uses it.
+patch(
+  paste0(gl, "utils/System.h"),
+  "#if defined(__linux__)\n#include <fpu_control.h>\n#endif\n",
+  ""
+)
 patch(
   paste0(gl, "mtl/Vec.h"),
   paste0(

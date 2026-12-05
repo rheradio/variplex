@@ -1,7 +1,7 @@
 Package: variplex
 Type: Package
 Title: Analysis of Strong Dependency and Conflict Graphs of Variability Models
-Version: 0.1.0
+Version: 0.1.1
 Authors@R: c(
     person("Rubén", "Heradio", email = "rheradio@issi.uned.es", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0000-0002-7131-0482", "first author of Strong4VM and BoneDigger")),

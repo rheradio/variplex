@@ -147,7 +147,9 @@ class Clause {
         unsigned has_extra : 1;
         unsigned reloced   : 1;
         unsigned size      : 27; }                        header;
-    union { Lit lit; float act; uint32_t abs; CRef rel; } data[1];
+    union { Lit lit; float act; uint32_t abs; CRef rel; } data_[1];
+    auto*       data()       { return data_; }
+    const auto* data() const { return data_; }
 
     friend class ClauseAllocator;
 
@@ -160,11 +162,11 @@ class Clause {
         header.size      = ps.size();
 
         for (int i = 0; i < ps.size(); i++) 
-            data[i].lit = ps[i];
+            data()[i].lit = ps[i];
 
         if (header.has_extra){
             if (header.learnt)
-                data[header.size].act = 0;
+                data()[header.size].act = 0;
             else
                 calcAbstraction();
     }
@@ -176,13 +178,13 @@ class Clause {
         header.has_extra = use_extra;   // NOTE: the copied clause may lose the extra field.
 
         for (int i = 0; i < from.size(); i++)
-            data[i].lit = from[i];
+            data()[i].lit = from[i];
 
         if (header.has_extra){
             if (header.learnt)
-                data[header.size].act = from.data[header.size].act;
+                data()[header.size].act = from.data()[header.size].act;
             else 
-                data[header.size].abs = from.data[header.size].abs;
+                data()[header.size].abs = from.data()[header.size].abs;
     }
     }
 
@@ -191,31 +193,31 @@ public:
         assert(header.has_extra);
         uint32_t abstraction = 0;
         for (int i = 0; i < size(); i++)
-            abstraction |= 1 << (var(data[i].lit) & 31);
-        data[header.size].abs = abstraction;  }
+            abstraction |= 1 << (var(data()[i].lit) & 31);
+        data()[header.size].abs = abstraction;  }
 
 
     int          size        ()      const   { return header.size; }
-    void         shrink      (int i)         { assert(i <= size()); if (header.has_extra) data[header.size-i] = data[header.size]; header.size -= i; }
+    void         shrink      (int i)         { assert(i <= size()); if (header.has_extra) data()[header.size-i] = data()[header.size]; header.size -= i; }
     void         pop         ()              { shrink(1); }
     bool         learnt      ()      const   { return header.learnt; }
     bool         has_extra   ()      const   { return header.has_extra; }
     uint32_t     mark        ()      const   { return header.mark; }
     void         mark        (uint32_t m)    { header.mark = m; }
-    const Lit&   last        ()      const   { return data[header.size-1].lit; }
+    const Lit&   last        ()      const   { return data()[header.size-1].lit; }
 
     bool         reloced     ()      const   { return header.reloced; }
-    CRef         relocation  ()      const   { return data[0].rel; }
-    void         relocate    (CRef c)        { header.reloced = 1; data[0].rel = c; }
+    CRef         relocation  ()      const   { return data()[0].rel; }
+    void         relocate    (CRef c)        { header.reloced = 1; data()[0].rel = c; }
 
     // NOTE: somewhat unsafe to change the clause in-place! Must manually call 'calcAbstraction' afterwards for
     //       subsumption operations to behave correctly.
-    Lit&         operator [] (int i)         { return data[i].lit; }
-    Lit          operator [] (int i) const   { return data[i].lit; }
-    operator const Lit* (void) const         { return (Lit*)data; }
+    Lit&         operator [] (int i)         { return data()[i].lit; }
+    Lit          operator [] (int i) const   { return data()[i].lit; }
+    operator const Lit* (void) const         { return (Lit*)data_; }
 
-    float&       activity    ()              { assert(header.has_extra); return data[header.size].act; }
-    uint32_t     abstraction () const        { assert(header.has_extra); return data[header.size].abs; }
+    float&       activity    ()              { assert(header.has_extra); return data()[header.size].act; }
+    uint32_t     abstraction () const        { assert(header.has_extra); return data()[header.size].abs; }
 
     Lit          subsumes    (const Clause& other) const;
     void         strengthen  (Lit p);
@@ -231,7 +233,7 @@ class ClauseAllocator
     RegionAllocator<uint32_t> ra;
 
     static uint32_t clauseWord32Size(int size, bool has_extra){
-        return (sizeof(Clause) - sizeof(Clause::data) + (sizeof(Lit) * (size + (int)has_extra))) / sizeof(uint32_t); }
+        return (sizeof(Clause) - sizeof(Clause::data_) + (sizeof(Lit) * (size + (int)has_extra))) / sizeof(uint32_t); }
 
  public:
     enum { Unit_Size = RegionAllocator<uint32_t>::Unit_Size };
@@ -444,7 +446,7 @@ inline Lit Clause::subsumes(const Clause& other) const
     //if (other.size() < size() || (!learnt() && !other.learnt() && (extra.abst & ~other.extra.abst) != 0))
     assert(!header.learnt);   assert(!other.header.learnt);
     assert(header.has_extra); assert(other.header.has_extra);
-    if (other.header.size < header.size || (data[header.size].abs & ~other.data[other.header.size].abs) != 0)
+    if (other.header.size < header.size || (data()[header.size].abs & ~other.data()[other.header.size].abs) != 0)
         return lit_Error;
 
     Lit        ret = lit_Undef;
