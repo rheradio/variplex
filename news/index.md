@@ -2,6 +2,8 @@
 
 ## variplex 0.1.1
 
+CRAN release: 2026-12-07
+
 - Fixes for the additional checks of CRAN, in the bundled Glucose SAT
   solver; results do not change:
   - The package now compiles on Linux with musl (such as Alpine):

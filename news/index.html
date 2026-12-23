@@ -48,7 +48,7 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="0.1.1" id="variplex-011">variplex 0.1.1<a class="anchor" aria-label="anchor" href="#variplex-011"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.1" id="variplex-011">variplex 0.1.1<a class="anchor" aria-label="anchor" href="#variplex-011"></a></h2><p class="text-muted">CRAN release: 2026-12-07</p>
 <ul><li>Fixes for the additional checks of CRAN, in the bundled Glucose SAT solver; results do not change:
 <ul><li>The package now compiles on Linux with musl (such as Alpine): Glucose no longer includes <code>&lt;fpu_control.h&gt;</code>, which only glibc has and which nothing in the package used.</li>
 <li>A clause of Glucose (and of the MiniSat headers) reaches the literals stored after it through a pointer, instead of indexing past the end of a one-element array, which the bounds sanitizer of GCC (<code>-fsanitize=bounds-strict</code>) reported as out of bounds.</li>
