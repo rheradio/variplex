@@ -12,6 +12,7 @@ options(width = 100, pillar.bold = FALSE, cli.unicode = FALSE)
 # <img src="man/figures/variplex-wordmark.svg" alt="variplex" height="48"/> <img src="man/figures/logo.svg" align="right" height="139" alt="variplex logo"/>
 
 <!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/variplex)](https://CRAN.R-project.org/package=variplex)
 [![R-CMD-check](https://github.com/rheradio/variplex/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/rheradio/variplex/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
